@@ -6,23 +6,25 @@
 
 ## Features
 
-- **Minimalist, Monochromatic Design:** Clean white canvas, black typography, and dull gray for missed past days. Bright red (`#E60000`) is used strictly for completed days and the brand logo.
-- **Single-Purpose Binary Tracking:** Click or tap any day cell between your Start Date and Today to toggle it between checked (completed) and unchecked.
+- **Minimalist, Monochromatic Design:** Clean white canvas, black typography, and dull gray for missed past days. Bright red (`#E60000`) is used strictly for completed states and the brand logo.
+- **Time-Slotted Daily Checkpoints:** Create, edit, pause, and reorder daily checkpoints with optional time slots (`HH:mm - HH:mm`) and deadlines, synced in real time via Firestore.
+- **Today & Past Day Checkpoints:** Tap-to-complete checkpoints sorted by time slot. Past days remain editable (missed items shown in dull gray), while future days stay strictly locked.
+- **Scheduled Push Notifications (FCM):** Optional global and per-checkpoint deadline alerts powered by `firebase-messaging-sw.js` and a 5-minute scheduled Firebase Cloud Function (`checkOverdueCheckpoints`) evaluated in your stored IANA timezone.
 - **7-Column Calendar Grid (Mon–Sun):**
   - **Checked (Completed):** Solid bright red square (`#E60000`) with centered white checkmark (`✓`).
-  - **Past Unchecked (Missed):** Dull dark gray (`#3A3A3A`) with muted text.
+  - **Past Unchecked (Missed):** Dull dark gray (`#3A3A3A`) with muted text (shows partial checkpoint count when applicable).
   - **Today (Unchecked):** Crisp white cell with a distinct black border.
   - **Future Cells:** Disabled/unclickable until that calendar day arrives.
   - **Pre-Start Dates:** Disabled and visually recessed.
-- **Start Date Control:** Configure and update your habit's start date anytime with atomic sync.
+- **Start Date Control:** Configure and update your start date anytime with atomic sync.
 - **Timezone & Midnight Safety:** Local `YYYY-MM-DD` date formatting prevents UTC date off-by-one errors. Listens to visibility changes and timers to automatically roll over at midnight without manual page reloads.
 - **4 Real-Time Stat Cards:**
   1. **Total Days:** Total count of checked days since start date.
   2. **Last 7 Days:** Count and percentage in rolling 7-day window.
   3. **Last 30 Days:** Count and percentage in rolling 30-day window.
   4. **Current Streak:** Consecutive checked days up to today (or yesterday if today is not yet checked, preventing midday false resets).
-- **Firebase v10+ Sync & Offline Persistence:** Google Sign-In with real-time `onSnapshot` updates and IndexedDB local cache for offline-first support.
-- **PWA Ready:** Manifest and service worker configured with solid-red 192x192 and 512x512 app icons, installable directly from Brave's address bar.
+- **Firebase v11+ Sync & Offline Persistence:** Google Sign-In with real-time `onSnapshot` updates and IndexedDB local cache for offline-first support.
+- **PWA Ready:** Manifest and service workers configured with solid-red 192x192 and 512x512 app icons, installable directly from Brave's address bar.
 
 ---
 
@@ -58,23 +60,21 @@ VITE_FIREBASE_PROJECT_ID=your-app
 VITE_FIREBASE_STORAGE_BUCKET=your-app.appspot.com
 VITE_FIREBASE_MESSAGING_SENDER_ID=1234567890
 VITE_FIREBASE_APP_ID=1:1234567890:web:...
+VITE_FIREBASE_VAPID_KEY=your_web_push_vapid_key_here
 ```
 
-### 3. Deploy Firestore Security Rules
+To generate `VITE_FIREBASE_VAPID_KEY`, open **Project Settings -> Cloud Messaging -> Web Push certificates** in Firebase Console and click **Generate key pair**.
 
-Copy the contents of `firestore.rules` into your Firebase Console (**Firestore Database** -> **Rules**) and publish:
+### 3. Deploy Firestore Security Rules & Scheduled Cloud Functions
 
-```javascript
-rules_version = '2';
+Deploy rules and functions with the Firebase CLI (note: scheduled Cloud Functions require the Firebase Blaze plan):
 
-service cloud.firestore {
-  match /databases/{database}/documents {
-    match /users/{userId} {
-      allow read, write: if request.auth != null && request.auth.uid == userId;
-    }
-  }
-}
+```bash
+npm install --prefix functions
+npx firebase deploy --only firestore:rules,functions
 ```
+
+> **Brave Push Note:** On desktop Brave, enable **Use Google services for push messaging** under `brave://settings/privacy` so Web Push / FCM tokens can receive background notifications when the PWA is closed.
 
 ### 4. Run Development Server
 

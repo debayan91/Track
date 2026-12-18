@@ -1,6 +1,13 @@
 import React, { useState } from 'react';
-import { ChevronLeft, ChevronRight, RotateCcw, Calendar as CalendarIcon, Check } from 'lucide-react';
-import { formatLocalDate, parseLocalDate } from '../utils/dateUtils';
+import {
+  ChevronLeft,
+  ChevronRight,
+  RotateCcw,
+  Calendar as CalendarIcon,
+  ListChecks,
+  Bell
+} from 'lucide-react';
+import { parseLocalDate } from '../utils/dateUtils';
 
 export default function Header({
   viewYear,
@@ -11,6 +18,10 @@ export default function Header({
   onNextMonth,
   onJumpToday,
   onUpdateStartDate,
+  onOpenCheckpoints,
+  onOpenSettings,
+  notificationsEnabled,
+  checkpointsCount,
   user,
   onSignOut,
   syncStatus
@@ -54,7 +65,7 @@ export default function Header({
           </h1>
         </div>
 
-        <div className="flex items-center gap-2 text-xs">
+        <div className="flex items-center gap-1.5 sm:gap-2 text-xs">
           {syncStatus && (
             <span 
               className={`px-2 py-0.5 rounded-full text-[10px] font-medium tracking-wide uppercase ${
@@ -70,10 +81,46 @@ export default function Header({
             </span>
           )}
 
+          {onOpenCheckpoints && (
+            <button
+              type="button"
+              onClick={onOpenCheckpoints}
+              className="inline-flex items-center gap-1 px-2 py-1 rounded-xs border border-neutral-200 bg-white text-black hover:border-black transition-colors cursor-pointer text-[11px] font-bold uppercase tracking-wider"
+              title="Manage daily checkpoints"
+              aria-label="Manage daily checkpoints"
+            >
+              <ListChecks className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">Checkpoints</span>
+              {typeof checkpointsCount === 'number' && checkpointsCount > 0 && (
+                <span className="font-mono text-[10px] text-neutral-500">
+                  {checkpointsCount}
+                </span>
+              )}
+            </button>
+          )}
+
+          {onOpenSettings && (
+            <button
+              type="button"
+              onClick={onOpenSettings}
+              className="relative p-1.5 rounded-xs border border-neutral-200 bg-white text-black hover:border-black transition-colors cursor-pointer"
+              title="Notification & timezone settings"
+              aria-label="Settings"
+            >
+              <Bell className="w-3.5 h-3.5" />
+              {notificationsEnabled && (
+                <span
+                  className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-[#E60000]"
+                  aria-hidden="true"
+                />
+              )}
+            </button>
+          )}
+
           {user && (
             <div className="flex items-center gap-2 border-l border-neutral-200 pl-2">
               <span 
-                className="hidden sm:inline-block max-w-[120px] truncate text-neutral-500 font-medium" 
+                className="hidden sm:inline-block max-w-[100px] truncate text-neutral-500 font-medium" 
                 title={user.email || user.displayName}
               >
                 {user.displayName || user.email?.split('@')[0]}

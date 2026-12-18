@@ -10,7 +10,11 @@ export default function CalendarGrid({
   startDate,
   today,
   checkedDates,
-  onToggleDate
+  selectedDate,
+  dayProgressMap,
+  hasCheckpoints,
+  onToggleDate,
+  onSelectDate
 }) {
   const days = getCalendarMonthMatrix(viewYear, viewMonth, startDate, today);
 
@@ -35,7 +39,11 @@ export default function CalendarGrid({
             key={day.dateString}
             day={day}
             isChecked={Boolean(checkedDates[day.dateString])}
+            isSelected={hasCheckpoints && selectedDate === day.dateString}
+            checkpointProgress={dayProgressMap?.[day.dateString]}
+            hasCheckpoints={hasCheckpoints}
             onToggle={onToggleDate}
+            onSelect={onSelectDate}
           />
         ))}
       </div>
